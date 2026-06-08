@@ -1,0 +1,146 @@
+/* ============================================================
+   SuperPins-style pinned grid — Vivaldi 8.0, vertical tabs
+   Technique credit: PaRr0tBoY/Awesome-Vivaldi FavouriteTabs.css
+   Re-targeted for the 8.0 DOM.
+   ============================================================ */
+
+:root {
+  --sp-columns: 3;        /* knob: 2, 3, 4... */
+  --sp-tab-size: 36px;    /* size of each pinned square */
+  --sp-gap: 4px;
+}
+
+/* 1. Make the vertical tab strip a CSS Grid container */
+.tab-strip[aria-orientation="vertical"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, var(--sp-tab-size));
+  justify-content: center;
+  gap: var(--sp-gap);
+  align-content: start;
+  padding: 4px;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+
+/* 2. The <span> wrappers around every tab-position: make them
+      transparent to layout so their children become grid items. */
+.tab-strip[aria-orientation="vertical"] > span {
+  display: contents !important;
+}
+
+/* 3. PINNED .tab-position: also display:contents, so .tab-wrapper
+      becomes the actual grid cell. */
+.tab-strip[aria-orientation="vertical"] > span > .tab-position.is-pinned {
+  display: contents !important;
+}
+
+/* 4. Pinned tab wrapper = square grid cell, centered in its column */
+.tab-strip[aria-orientation="vertical"] .tab-position.is-pinned > .tab-wrapper {
+  position: static !important;
+  width: var(--sp-tab-size) !important;
+  height: var(--sp-tab-size) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+}
+
+.tab-strip[aria-orientation="vertical"] .tab.pinned {
+  width: 100% !important;
+  height: 100% !important;
+  position: relative;
+  border-radius: 6px;
+}
+
+/* 5. Center the favicon, hide the title text */
+.tab-strip[aria-orientation="vertical"] .tab.pinned .tab-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  height: 100%;
+  width: 100%;
+}
+
+.tab-strip[aria-orientation="vertical"] .tab.pinned .tab-header .title {
+  display: none !important;
+}
+
+/* 6. Unread badge as a small corner indicator */
+.tab-strip[aria-orientation="vertical"] .tab.pinned .button-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+/* 7. Non-pinned tabs span the full row, keeping their list look.
+      .tab-position stays a grid item (no display:contents). */
+.tab-strip[aria-orientation="vertical"] > span > .tab-position:not(.is-pinned) {
+  grid-column: 1 / -1;
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+.tab-strip[aria-orientation="vertical"] .tab-position:not(.is-pinned) > .tab-wrapper {
+  position: static !important;
+  width: 100% !important;
+}
+
+/* 8. The separator is a direct child of .tab-strip (no <span>). */
+.tab-strip[aria-orientation="vertical"] > .separator {
+  grid-column: 1 / -1;
+  position: static !important;
+  width: 100% !important;
+  margin: 6px 0;
+}
+
+/* ============================================================
+   FIXES for the residual absolute positioning
+   ============================================================ */
+
+/* Kill the strip's reserved height — let it size to grid content */
+.tab-strip[aria-orientation="vertical"] {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+/* Aggressively reset position on EVERY descendant that Vivaldi
+   might be absolutely-positioning via the inline --Position vars. */
+.tab-strip[aria-orientation="vertical"] .tab-position,
+.tab-strip[aria-orientation="vertical"] .tab-wrapper,
+.tab-strip[aria-orientation="vertical"] > .separator {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+/* Force non-pinned tab-position to actually shrink to content height
+   (the inline --Height: 33px is still there but inert without abs pos) */
+.tab-strip[aria-orientation="vertical"] > span > .tab-position:not(.is-pinned) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Same for the separator — it had --Height: 18px inline */
+.tab-strip[aria-orientation="vertical"] > .separator {
+  height: auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+}
+
+/* If the strip's parent container also reserved a fixed height
+   based on the old tab math, let it shrink-wrap too */
+.tab-strip[aria-orientation="vertical"]::-webkit-scrollbar {
+  display: none;
+}
